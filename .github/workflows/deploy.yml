@@ -1,0 +1,41 @@
+name: Desplegar en GitHub Pages
+
+on:
+  # Se ejecuta automáticamente al hacer push a la rama main
+  push:
+    branches: ["main"]
+  # Permite ejecutarlo manualmente desde la pestaña Actions
+  workflow_dispatch:
+
+# Permisos necesarios para publicar en GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Evita que dos despliegues simultáneos choquen entre sí
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar archivos de la web
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.' # Sube toda la carpeta raíz
+
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
